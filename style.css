@@ -1,0 +1,317 @@
+/* ==========================================================
+   Inglês em jogo: estilos
+   1. Cores   2. Base   3. Componentes   4. Topo   5. Navegação
+   6. Jogo    7. Voz    8. Progresso e palavras
+   9. Animações   10. Telas maiores   11. Menos movimento
+   ========================================================== */
+
+/* ---------- 1. Cores ---------- */
+:root {
+  color-scheme: light dark;
+
+  /* Cores fixas, iguais nos dois temas */
+  --marinho: #1b1b3a;
+  --amarelo: #ffd23f;
+  --vermelho: #ff4f5e;
+  --azul: #3a86ff;
+  --verde: #1fb36b;
+
+  /* Cores que mudam no modo escuro */
+  --fundo: var(--amarelo);
+  --texto: var(--marinho);
+  --texto-suave: #4d4d6e;
+  --superficie: #ffffff;
+  --trilho: #ece9f5;
+  --borda: var(--marinho);
+  --foco: #1746c9;
+
+  --raio: 20px;
+  --fonte-titulo: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --fonte-texto: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #17163a;
+    --texto: #f6f4ff;
+    --texto-suave: #bdbbe0;
+    --superficie: #2b2a63;
+    --trilho: #1b1a45;
+    --borda: #06051a;
+    --foco: var(--amarelo);
+  }
+}
+
+/* ---------- 2. Base ---------- */
+[hidden] { display: none !important; }
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  max-width: 920px;
+  padding: 16px 14px 48px;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 600 1rem/1.5 var(--fonte-texto);
+  -webkit-text-size-adjust: 100%;
+}
+html { background: var(--fundo); }
+
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+ul { padding: 0; list-style: none; }
+
+h1, h2, h3 {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+h2 { font-size: 1.4rem; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+
+:focus-visible {
+  outline: 4px solid var(--foco);
+  outline-offset: 3px;
+}
+
+main { display: grid; gap: 18px; }
+/* Permite que os filhos da grade encolham em vez de estourar a tela */
+main > *, .colunas > * { min-width: 0; }
+
+/* ---------- 3. Componentes ---------- */
+.cartao {
+  background: var(--superficie);
+  border: 4px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: 0 7px 0 var(--borda);
+  padding: 18px;
+}
+
+.botao {
+  min-height: 48px;
+  padding: 8px 20px;
+  border: 3px solid var(--borda);
+  border-radius: 14px;
+  background: var(--superficie);
+  box-shadow: 0 5px 0 var(--borda);
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  font-size: 1.05rem;
+  transition: transform .08s, box-shadow .08s;
+}
+/* Efeito cartoon: ao clicar, o botão afunda sobre a própria sombra */
+.botao:active:not([aria-disabled="true"]) {
+  transform: translateY(5px);
+  box-shadow: 0 0 0 var(--borda);
+}
+.botao[aria-disabled="true"] { cursor: default; }
+
+/* Texto escuro sobre as cores fortes: lê melhor que branco */
+.azul, .verde, .vermelho, .amarelo { color: var(--marinho); }
+.azul { background: var(--azul); }
+.verde { background: var(--verde); }
+.vermelho { background: var(--vermelho); }
+.amarelo { background: var(--amarelo); }
+
+.campo { display: grid; gap: 6px; min-width: 0; }
+.campo label { font-weight: 800; }
+
+input[type="text"], select, textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  background: var(--superficie);
+  border: 3px solid var(--borda);
+  border-radius: 12px;
+}
+select option { background: var(--superficie); color: var(--texto); }
+
+/* ---------- 4. Topo ---------- */
+.topo { display: grid; gap: 14px; margin-bottom: 18px; }
+.marca { display: flex; align-items: center; gap: 12px; }
+.marca h1 { font-size: clamp(1.8rem, 8vw, 2.7rem); }
+
+.mascote { width: 76px; height: 76px; flex: none; overflow: visible; }
+.mascote .contorno { stroke: #1b1b3a; stroke-width: 4; stroke-linejoin: round; }
+.mascote .traco { stroke-width: 5; stroke-linecap: round; }
+.mascote .olhos { transform-origin: 60px 51px; animation: piscar 5s infinite; }
+
+.placar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.placar-item {
+  display: flex;
+  flex-direction: column-reverse; /* número em cima, rótulo embaixo */
+  padding: 6px 12px 8px;
+  text-align: center;
+  background: var(--superficie);
+  border: 3px solid var(--borda);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 var(--borda);
+}
+.placar dt { font-size: .85rem; color: var(--texto-suave); line-height: 1.2; }
+.placar dd {
+  font: 700 1.5rem/1.2 var(--fonte-titulo);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 5. Navegação ---------- */
+.direcoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.direcao { min-height: 58px; padding: 6px 4px; font-size: .95rem; line-height: 1.2; }
+.direcao[aria-selected="true"] { background: var(--vermelho); color: var(--marinho); }
+
+/* ---------- 6. Jogo ---------- */
+.andamento { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.barra {
+  flex: 1;
+  height: 20px;
+  overflow: hidden;
+  background: var(--trilho);
+  border: 3px solid var(--borda);
+  border-radius: 999px;
+}
+.barra-cheia {
+  width: 0;
+  height: 100%;
+  background: var(--verde);
+  transition: width .35s ease-out;
+}
+.contador {
+  font: 600 1.1rem/1 var(--fonte-titulo);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pergunta { display: grid; gap: 16px; justify-items: center; text-align: center; }
+.instrucao { color: var(--texto-suave); }
+.palavra {
+  max-width: 100%;
+  font: 700 clamp(1.9rem, 8vw, 3rem)/1.15 var(--fonte-titulo);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.linha-palavra { display: flex; align-items: center; justify-content: center; gap: 14px; max-width: 100%; }
+.linha-palavra .palavra { min-width: 0; }
+.ouvir { flex: none; width: 52px; padding: 0; }
+
+.form-resposta { display: grid; gap: 14px; width: 100%; max-width: 460px; }
+.form-resposta input { min-height: 58px; font-size: 1.3rem; text-align: center; }
+.form-resposta input.certa { background: var(--verde); color: var(--marinho); }
+.form-resposta input.errada { background: var(--vermelho); color: var(--marinho); }
+
+/* Fica acima do campo, para o teclado do celular não cobrir a dica.
+   A altura reservada evita que a tela pule quando a mensagem aparece. */
+.retorno {
+  min-height: 4.2em;
+  max-width: 100%;
+  display: grid;
+  place-content: center;
+  gap: 4px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.dica {
+  font: 600 1.5rem/1.3 var(--fonte-titulo);
+  letter-spacing: .16em; /* separa os "_" para dar para contar as letras */
+  white-space: pre-wrap;
+  word-spacing: .3em;
+}
+
+.resultado { text-align: center; display: grid; gap: 12px; justify-items: center; padding: 12px 0 0; }
+.resultado h2 { font-size: clamp(1.8rem, 7vw, 2.5rem); }
+.porcentagem { font: 700 clamp(4rem, 20vw, 6rem)/1 var(--fonte-titulo); }
+.resultado .botao { margin-top: 8px; }
+
+/* ---------- 7. Voz ---------- */
+.voz { display: grid; gap: 14px; }
+input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--azul); cursor: pointer; }
+output { font-variant-numeric: tabular-nums; }
+
+/* ---------- 8. Progresso e palavras ---------- */
+.colunas { display: grid; gap: 24px; align-items: start; }
+.explica { margin: 4px 0 14px; color: var(--texto-suave); }
+.progresso-topo { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.progresso-topo span:last-child { font-variant-numeric: tabular-nums; }
+.progresso .barra { height: 16px; }
+
+.form-palavra { display: grid; gap: 12px; }
+.form-palavra .explica { margin: 0; }
+textarea { display: block; resize: vertical; line-height: 1.5; }
+textarea::placeholder { color: var(--texto-suave); opacity: 1; }
+.aviso { min-height: 1.5em; margin: 12px 0; }
+.lista-palavras { display: grid; gap: 8px; max-height: 520px; overflow-y: auto; }
+.lista-palavras li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0 4px 12px;
+  background: var(--trilho);
+  border-radius: 12px;
+}
+.lista-palavras .vazia { padding: 12px; color: var(--texto-suave); }
+/* Fonte do sistema: na Nunito, ● e ○ têm tamanhos diferentes */
+.nivel { flex: none; font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", sans-serif; font-size: 1.15rem; letter-spacing: .1em; white-space: nowrap; }
+.lista-palavras .textos { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
+.lista-palavras .textos span { display: block; color: var(--texto-suave); }
+.remover {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.remover:focus-visible { outline-offset: -4px; }
+
+/* ---------- 9. Animações ---------- */
+.pulo { animation: pulo .55s ease-out; }
+.tremida { animation: tremida .45s ease-in-out; }
+
+@keyframes pulo {
+  0%, 100% { transform: translateY(0) scale(1); }
+  15% { transform: translateY(3px) scale(1.03, .95); }
+  45% { transform: translateY(-18px) scale(.98, 1.03); }
+  75% { transform: translateY(2px) scale(1.02, .98); }
+}
+@keyframes tremida {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-9px); }
+  40%, 80% { transform: translateX(9px); }
+}
+@keyframes piscar {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(.08); }
+}
+
+/* ---------- 10. Telas maiores ---------- */
+@media (min-width: 640px) {
+  body { padding: 26px 24px 64px; }
+  main { gap: 22px; }
+  .cartao { padding: 24px; }
+
+  .topo { grid-template-columns: 1fr auto; align-items: center; }
+  .mascote { width: 92px; height: 92px; }
+  .placar-item { min-width: 100px; }
+
+  .direcoes { gap: 12px; }
+  .direcao { font-size: 1.1rem; }
+
+  .voz { grid-template-columns: auto minmax(0, 1.4fr) minmax(0, 1fr) auto; align-items: end; gap: 20px; }
+  .voz h2 { align-self: center; }
+}
+@media (min-width: 800px) {
+  .colunas { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---------- 11. Menos movimento ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

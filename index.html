@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inglês em jogo</title>
+  <meta name="description" content="Jogo para treinar vocabulário de inglês, feito para quem fala português.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffd23f" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17163a" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='52' r='42' fill='%233a86ff' stroke='%231b1b3a' stroke-width='6'/%3E%3Ccircle cx='34' cy='44' r='15' fill='%23fff'/%3E%3Ccircle cx='66' cy='44' r='15' fill='%23fff'/%3E%3Ccircle cx='37' cy='46' r='7' fill='%231b1b3a'/%3E%3Ccircle cx='63' cy='46' r='7' fill='%231b1b3a'/%3E%3Cpath d='M41 60h18l-9 13z' fill='%23ff9f1c'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== Topo: mascote, título e placar ===== -->
+  <header class="topo">
+    <div class="marca">
+      <svg id="mascote" class="mascote" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <!-- pés -->
+        <path class="traco" d="M48 104v9m-6 0h12M72 104v9m-6 0h12" stroke="#ff9f1c" fill="none"/>
+        <!-- topete -->
+        <path class="contorno" d="M56 20C50 10 52 5 58 4c0 5 2 8 4 10 1-5 5-8 10-7-3 4-4 8-5 14z" fill="#3a86ff"/>
+        <!-- corpo e barriga -->
+        <circle class="contorno" cx="60" cy="62" r="44" fill="#3a86ff"/>
+        <ellipse cx="60" cy="84" rx="25" ry="18" fill="#bfe0ff"/>
+        <!-- asas -->
+        <path class="contorno" d="M18 60C4 64 4 82 14 88c8-2 13-9 13-18z" fill="#1f63d6"/>
+        <path class="contorno" d="M102 60c14 4 14 22 4 28-8-2-13-9-13-18z" fill="#1f63d6"/>
+        <!-- olhos (o grupo pisca via CSS) -->
+        <g class="olhos">
+          <circle class="contorno" cx="43" cy="51" r="16" fill="#fff"/>
+          <circle class="contorno" cx="77" cy="51" r="16" fill="#fff"/>
+          <circle cx="47" cy="53" r="8" fill="#1b1b3a"/>
+          <circle cx="73" cy="53" r="8" fill="#1b1b3a"/>
+          <circle cx="50" cy="50" r="3" fill="#fff"/>
+          <circle cx="76" cy="50" r="3" fill="#fff"/>
+        </g>
+        <!-- bico e bochechas -->
+        <path class="contorno" d="M51 66q9-5 18 0l-9 13z" fill="#ff9f1c"/>
+        <circle cx="30" cy="72" r="5" fill="#ff4f5e" opacity=".75"/>
+        <circle cx="90" cy="72" r="5" fill="#ff4f5e" opacity=".75"/>
+      </svg>
+      <h1>Inglês em jogo</h1>
+    </div>
+
+    <dl class="placar">
+      <div class="placar-item"><dt>Pontos</dt><dd id="pontos">0</dd></div>
+      <div class="placar-item"><dt>Sequência</dt><dd id="sequencia">0</dd></div>
+      <div class="placar-item"><dt>Recorde</dt><dd id="recorde">0</dd></div>
+    </dl>
+  </header>
+
+  <main>
+    <!-- ===== Direções da tradução (preenchidas pelo script) ===== -->
+    <div id="direcoes" class="direcoes" role="tablist" aria-label="Direção da tradução"></div>
+
+    <!-- ===== Área do jogo ===== -->
+    <section id="jogo" class="cartao jogo" role="tabpanel" aria-label="Jogo">
+      <div id="andamento" class="andamento">
+        <div id="barra" class="barra" role="progressbar" aria-label="Progresso da rodada" aria-valuemin="0">
+          <div id="barra-cheia" class="barra-cheia"></div>
+        </div>
+        <span id="contador" class="contador"></span>
+      </div>
+
+      <div id="pergunta" class="pergunta">
+        <p id="instrucao" class="instrucao"></p>
+        <div class="linha-palavra">
+          <p id="palavra" class="palavra"></p>
+          <button id="ouvir" class="botao azul ouvir" type="button" aria-label="Ouvir a palavra">🔊</button>
+        </div>
+        <p id="retorno" class="retorno" aria-live="polite"></p>
+        <form id="form-resposta" class="form-resposta" autocomplete="off">
+          <input id="resposta" type="text" aria-describedby="instrucao palavra"
+            autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+          <button id="conferir" class="botao verde" type="submit">Conferir</button>
+        </form>
+      </div>
+
+      <!-- Fim de rodada ou lista vazia -->
+      <div id="resultado" class="resultado" hidden></div>
+    </section>
+
+    <!-- ===== Configurações de voz ===== -->
+    <section class="cartao voz" aria-labelledby="titulo-voz">
+      <h2 id="titulo-voz">Voz</h2>
+      <div class="campo campo-voz">
+        <label for="voz">Quem fala</label>
+        <select id="voz"></select>
+      </div>
+      <div class="campo campo-velocidade">
+        <label for="velocidade">Velocidade: <output id="velocidade-valor" for="velocidade">0.9x</output></label>
+        <input id="velocidade" type="range" min="0.6" max="1.2" step="0.1" value="0.9">
+      </div>
+      <button id="testar-voz" class="botao azul" type="button">Testar voz</button>
+    </section>
+
+    <div class="colunas">
+      <!-- ===== Cadastro ===== -->
+      <section class="cartao" aria-labelledby="titulo-adicionar">
+        <h2 id="titulo-adicionar">Adicionar palavras</h2>
+        <p class="explica">Use "/" para aceitar mais de uma resposta: guarda-roupa/armário.</p>
+        <form id="form-palavra" class="form-palavra" autocomplete="off">
+          <div class="campo">
+            <label for="nova-en">Em inglês</label>
+            <input id="nova-en" type="text" lang="en" maxlength="120" required autocapitalize="off" spellcheck="false">
+          </div>
+          <div class="campo">
+            <label for="nova-pt">Em português</label>
+            <input id="nova-pt" type="text" maxlength="120" required autocapitalize="off">
+          </div>
+          <button class="botao verde" type="submit">Adicionar palavra</button>
+        </form>
+        <p id="aviso-palavra" class="aviso" role="status"></p>
+        <form id="form-varias" class="form-palavra">
+          <div class="campo">
+            <label for="varias">Adicionar várias de uma vez</label>
+            <p id="ajuda-varias" class="explica">Uma por linha, no formato inglês = português.</p>
+            <textarea id="varias" rows="5" aria-describedby="ajuda-varias" autocapitalize="off" spellcheck="false"
+              placeholder="wardrobe = guarda-roupa/armário&#10;to learn = aprender"></textarea>
+          </div>
+          <button class="botao verde" type="submit">Adicionar todas</button>
+        </form>
+      </section>
+
+      <!-- ===== Lista e progresso ===== -->
+      <section class="cartao" aria-labelledby="titulo-palavras">
+        <h2 id="titulo-palavras">Suas palavras</h2>
+        <p class="explica">Acerte uma palavra de primeira 3 vezes seguidas para dominá-la.</p>
+        <div class="progresso">
+          <div class="progresso-topo"><span>Palavras dominadas</span><span id="dominadas">0/0</span></div>
+          <div class="barra" aria-hidden="true"><div id="dominadas-barra" class="barra-cheia"></div></div>
+        </div>
+        <p id="aviso-lista" class="aviso" role="status"></p>
+        <ul id="lista-palavras" class="lista-palavras"></ul>
+      </section>
+    </div>
+  </main>
+
+  <noscript><p class="cartao">Este jogo precisa do JavaScript ligado para funcionar.</p></noscript>
+  <script src="script.js"></script>
+</body>
+</html>
